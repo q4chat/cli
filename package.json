@@ -1,0 +1,11 @@
+{
+  "name": "q4chat",
+  "version": "0.2.0",
+  "description": "Independent terminal client for OpenAI-compatible models",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://qwen4.chat/developers",
+  "bin": { "q4chat": "./bin/q4chat.mjs" },
+  "engines": { "node": ">=22.18.0" },
+  "files": ["bin", "lib", "README.md", "LICENSE"]
+}
