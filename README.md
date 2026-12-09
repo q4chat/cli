@@ -3,7 +3,7 @@
 An independent terminal client for OpenAI-compatible model endpoints. Use Node.js 22.18 or newer.
 
 ```sh
-npm install -g https://qwen4.chat/downloads/q4chat-0.2.0.tgz
+npm install -g q4chat
 q4chat config set --base-url http://127.0.0.1:11434/v1 --model qwen4:35b-a3b
 q4chat models
 q4chat ask "Explain mixture of experts."
@@ -32,10 +32,10 @@ Use `q4chat compare MODEL_A MODEL_B --runs 3 --prompt "Explain mixture of expert
 
 ## Run Qwen4 on your Mac
 
-The local commands ship with q4chat 0.3.0. Install that version from the [qwen4.chat download](https://qwen4.chat/downloads/q4chat-0.3.0.tgz).
+The local commands are available in q4chat 0.3.0 and later.
 
 ```sh
-npm install -g https://qwen4.chat/downloads/q4chat-0.3.0.tgz
+npm install -g q4chat
 q4chat local pull qwen4-35b-a3b-mlx-4bit
 q4chat local setup --model qwen4-35b-a3b-mlx-4bit
 q4chat local chat
