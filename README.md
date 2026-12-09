@@ -29,3 +29,39 @@ Restore with `q4chat connect restore --backup <receipt>`. If the configuration c
 Use `q4chat compare MODEL_A MODEL_B --runs 3 --prompt "Explain mixture of experts."` for a side-by-side run against one endpoint.
 
 [Setup instructions](https://qwen4.chat/install.md) · [Developer API](https://qwen4.chat/api)
+
+## Run Qwen4 on your Mac
+
+The local commands ship with q4chat 0.3.0. Install that version from the [qwen4.chat download](https://qwen4.chat/downloads/q4chat-0.3.0.tgz).
+
+```sh
+npm install -g https://qwen4.chat/downloads/q4chat-0.3.0.tgz
+q4chat local pull qwen4-35b-a3b-mlx-4bit
+q4chat local setup --model qwen4-35b-a3b-mlx-4bit
+q4chat local chat
+```
+
+Use native ARM64 Node.js 22.18 or newer on macOS 15 or newer. The release uses 32.18 GB of MLX 4-bit files from a pinned Hugging Face commit. The runnable profile requires 48 GB of unified memory and uses a 4,096-token context. See the [Local Setup guide](https://qwen4.chat/local#q4chat) for the tested hardware.
+
+`setup --model-dir /path/to/checkpoint` verifies and reuses an existing directory. q4chat also checks the Hugging Face cache and reuses verified files in its own store. Rerun an interrupted command to resume it. `setup --dflash` enables the separately verified RadixArk DFlash2 draft, which adds about 790 MB. Run setup without that flag to return to the baseline.
+
+### Local OpenAI-compatible API
+
+```sh
+q4chat local serve --port 8088
+```
+
+The endpoint is `http://127.0.0.1:8088/v1`. Run `q4chat local key` to read the machine's local Bearer key. Use `qwen4-35b-a3b` as the HTTP model ID. Text replies and streaming are supported. For example, in a second terminal:
+
+```sh
+curl --fail-with-body http://127.0.0.1:8088/v1/models \
+  -H "Authorization: Bearer $(q4chat local key)"
+```
+
+The first `serve` installs the pinned adapter and Python environment. Subsequent runs use local files. Ctrl-C stops the server and the model process. Model files, the API key, and replies are handled on your machine.
+
+### Upstream software
+
+- [nanoattention release and licenses](https://github.com/justrach/nanoattention/releases/tag/v0.3.76) and [Qwen4 adapter source](https://github.com/justrach/nanoattention/tree/beca3c5560541bbbb98a94ff1c026d2e538391ff/tools)
+- [aria2 1.37.0 and its license](https://github.com/aria2/aria2/tree/release-1.37.0) and [corresponding source and build instructions for the q4chat binary](https://qwen4.chat/downloads/aria2c-1.37.0-source.tar.gz)
+- [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208) and [MLX weights at the pinned revision](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209)

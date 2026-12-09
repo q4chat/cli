@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
 import { config, hostedUrl, positiveInt, saveConfig, saveKey } from '../lib/config.mjs';
@@ -11,6 +12,7 @@ const help = `q4chat — terminal client for compatible model endpoints
   ask [prompt]          Read a prompt and optional piped text
   chat                  Start a terminal conversation
   models                List models exposed by the endpoint
+  local --help          Download or run an Apple Silicon checkpoint
   login                 Authorize this terminal in your browser
   login --key-stdin     Verify a key and save it for this base URL
   logout                Remove the saved key for this base URL
@@ -72,9 +74,14 @@ async function main() {
     'no-stream-usage': { type: 'boolean' }, runs: { type: 'string' }, prompt: { type: 'string' }, 'key-stdin': { type: 'boolean' },
     'no-browser': { type: 'boolean' }, apply: { type: 'boolean' }, yes: { type: 'boolean' },
     file: { type: 'string' }, 'env-key': { type: 'string' }, backup: { type: 'string' },
+    source: { type: 'string' }, 'model-dir': { type: 'string' }, port: { type: 'string' }, dflash: { type: 'boolean' },
   } });
   const [verb, ...args] = positionals;
-  if (values.version) return console.log('0.2.0');
+  if (values.version) return console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+  if (verb === 'local') return (await import('../lib/local/index.mjs')).local(args, values);
+  if (values.source !== undefined || values['model-dir'] !== undefined || values.port !== undefined || values.dflash !== undefined) {
+    throw new Error('Use these options with q4chat local.');
+  }
   if (!verb || values.help || verb === 'help') return console.log(help.trimEnd());
   const settings = await config(values);
   const reportUsage = !values['no-stream-usage'];
@@ -161,5 +168,5 @@ async function main() {
 
 main().catch(error => {
   process.stderr.write('q4chat: ' + error.message + '\n');
-  process.exitCode = 1;
+  process.exitCode ||= 1;
 });
