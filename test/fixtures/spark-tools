@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+// Test executable linked as docker, nvidia-smi or curl inside a private PATH.
+import { existsSync, readFileSync, writeFileSync, appendFileSync, unlinkSync, chmodSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
+const args = process.argv.slice(2);
+const dir = process.env.FIXTURE_DIR;
+const file = join(dir, 'container.json');
+const image = join(dir, 'image');
+const log = (value) => appendFileSync(join(dir, 'operations'), value + '\n');
+const fail = (message, code = 1) => { console.error(message); process.exit(code); };
+const tool = basename(process.argv[1]);
+if (tool === 'nvidia-smi') { console.log('NVIDIA GB10'); process.exit(); }
+if (tool === 'curl') {
+  log('download');
+  const path = args[args.indexOf('--output') + 1];
+  const bytes = Buffer.from('test asset: ' + args.at(-1));
+  const offset = existsSync(path) ? readFileSync(path).length : 0;
+  if (offset && !args.includes('--continue-at')) fail('expected resume');
+  appendFileSync(path, bytes.subarray(offset));
+  process.exit();
+}
+const state = existsSync(file) ? JSON.parse(readFileSync(file)) : {};
+const persist = () => writeFileSync(file, JSON.stringify(state));
+const host = 'unix:///var/run/docker.sock';
+if (args[0] === 'context') {
+  const selection = join(dir, 'selected-context');
+  console.log(existsSync(selection) ? readFileSync(selection, 'utf8') : host);
+  process.exit();
+}
+if (args.shift() !== '--host' || args.shift() !== host || process.env.DOCKER_CONTEXT) fail('Docker daemon was not pinned');
+switch (args[0]) {
+  case 'info': console.log(dir); break;
+  case 'image':
+    if (!existsSync(image)) fail('No such image');
+    if (process.env.FIXTURE_IMPORTED && args.at(-1).includes('@')) fail('No such image');
+    console.log(process.env.FIXTURE_CONFIG + ' linux/arm64'); break;
+  case 'pull': log('pull image'); writeFileSync(image, 'ready'); break;
+  case 'run': console.log('NVIDIA GB10'); break;
+  case 'container':
+    if (!state.id) fail('No such container');
+    console.log(JSON.stringify([state.id, state.status, state.labels, state.mounts])); break;
+  case 'create':
+    if (state.id) fail('already exists');
+    state.id = randomBytes(32).toString('hex');
+    state.labels = {};
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--label') {
+        const value = args[++i], sep = value.indexOf('=');
+        state.labels[value.slice(0, sep)] = value.slice(sep + 1);
+      }
+    }
+    const mount = args.find(a => a.endsWith(',target=/run/q4chat'));
+    state.mounts = [{ Type: 'bind', Source: mount.split(',')[1].slice('source='.length), Destination: '/run/q4chat' }];
+    state.args = args; state.status = 'created';
+    if (!process.env.VLLM_API_KEY?.startsWith('q4local_')) fail('missing key');
+    if (args.includes(process.env.VLLM_API_KEY)) fail('key in command line');
+    persist(); log('create'); console.log(state.id); break;
+  case 'start': {
+    if (process.env.FIXTURE_START_GATE) {
+      writeFileSync(process.env.FIXTURE_START_GATE + '.waiting', '');
+      while (!existsSync(process.env.FIXTURE_START_GATE)) await sleep(25);
+    }
+    const socket = join(state.mounts[0].Source, 'api.sock');
+    const proxy = fork(new URL('./spark-forward', import.meta.url), [socket, process.env.FIXTURE_PORT, file],
+      { detached: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+    await once(proxy, 'message');
+    state.proxy = proxy.pid;
+    proxy.disconnect();
+    proxy.unref();
+    state.status = 'running'; persist(); break;
+  }
+  case 'inspect': console.log(state.status === 'running'); break;
+  case 'exec':
+    if (args[1] !== state.id || args.slice(2).join(' ') !== 'chmod 0666 /run/q4chat/api.sock') fail('unexpected exec');
+    chmodSync(join(state.mounts[0].Source, 'api.sock'), 0o666); break;
+  case 'rm':
+    if (args.at(-1) !== state.id) fail('tried to remove an unowned container');
+    if (state.proxy) process.kill(state.proxy, 'SIGTERM');
+    unlinkSync(file); log('remove'); break;
+  case 'wait': setInterval(() => {}, 1000); break;
+  default: fail('unexpected ' + JSON.stringify(args));
+}

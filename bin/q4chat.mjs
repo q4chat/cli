@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { createInterface } from 'node:readline/promises';
+import { terminalChat } from '../lib/chat.mjs';
 import { config, hostedUrl, positiveInt, saveConfig, saveKey } from '../lib/config.mjs';
 import { completionBody, request, streamCompletion } from '../lib/api.mjs';
 import { connect } from '../lib/connect.mjs';
@@ -12,7 +12,7 @@ const help = `q4chat — terminal client for compatible model endpoints
   ask [prompt]          Read a prompt and optional piped text
   chat                  Start a terminal conversation
   models                List models exposed by the endpoint
-  local --help          Download or run an Apple Silicon checkpoint
+  local --help          Run Qwen4 on Apple Silicon or NVIDIA DGX Spark
   login                 Authorize this terminal in your browser
   login --key-stdin     Verify a key and save it for this base URL
   logout                Remove the saved key for this base URL
@@ -131,23 +131,9 @@ async function main() {
       await streamCompletion(settings, input, text => process.stdout.write(text), reportUsage);
       return process.stdout.write('\n');
     }
-    case 'chat': {
-      if (!process.stdin.isTTY || values.json) throw new Error('Use ask for piped or JSON output.');
-      const reader = createInterface({ input: process.stdin, output: process.stderr });
-      const history = [];
-      try {
-        for (;;) {
-          const line = (await reader.question('> ')).trim();
-          if (line === '/exit' || line === '/quit') break;
-          if (!line) continue;
-          const input = [...history.slice(-28), { role: 'user', content: line }];
-          const result = await streamCompletion(settings, input, text => process.stdout.write(text), reportUsage);
-          process.stdout.write('\n');
-          history.splice(0, history.length, ...input, { role: 'assistant', content: result.text });
-        }
-      } finally { reader.close(); }
-      return;
-    }
+    case 'chat':
+      if (values.json) throw new Error('Use ask for piped or JSON output.');
+      return terminalChat(settings, reportUsage);
     case 'benchmark': {
       const runs = positiveInt(values.runs ?? 3, 'runs', 10);
       return json(await measure(settings, args.join(' ') || benchmarkPrompt, runs, reportUsage));

@@ -1,0 +1,12 @@
+// Stand in for a container listening on its private bind-mounted Unix socket.
+import { createConnection, createServer } from 'node:net';
+import { existsSync } from 'node:fs';
+const [path, backendPort, stateFile] = process.argv.slice(2);
+const server = createServer(socket => {
+  const backend = createConnection({ host: '127.0.0.1', port: Number(backendPort) });
+  socket.on('error', () => backend.destroy());
+  backend.on('error', () => socket.destroy());
+  socket.pipe(backend).pipe(socket);
+});
+server.listen(path, () => process.send('listening'));
+setInterval(() => { if (!existsSync(stateFile)) process.exit(); }, 1000).unref();

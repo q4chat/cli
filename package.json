@@ -1,6 +1,6 @@
 {
   "name": "q4chat",
-  "version": "0.3.1",
+  "version": "0.4.0-rc.2",
   "description": "Independent terminal client for OpenAI-compatible models",
   "type": "module",
   "license": "Apache-2.0",
@@ -8,5 +8,5 @@
   "repository": { "type": "git", "url": "git+https://github.com/q4chat/cli.git" },
   "bin": { "q4chat": "./bin/q4chat.mjs" },
   "engines": { "node": ">=22.18.0" },
-  "files": ["bin", "lib", "README.md", "LICENSE"]
+  "files": ["bin", "lib", "scripts/check-spark.mjs", "README.md", "LICENSE"]
 }

@@ -1,5 +1,5 @@
 {
-  "cliVersion": "0.3.1",
+  "cliVersion": "0.4.0-rc.2",
   "defaultModel": "qwen4-35b-a3b-mlx-4bit",
   "tools": {
     "aria2": {
