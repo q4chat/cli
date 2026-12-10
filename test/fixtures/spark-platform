@@ -1,0 +1,11 @@
+// Loaded only inside the CLI subprocess in spark.test.mjs.
+import os from 'node:os';
+import { syncBuiltinESMExports } from 'node:module';
+import { readFileSync } from 'node:fs';
+Object.defineProperty(process, 'platform', { value: 'linux' });
+Object.defineProperty(process, 'arch', { value: 'arm64' });
+os.totalmem = () => 120 * 2 ** 30;
+syncBuiltinESMExports();
+if (process.env.FIXTURE_TTY) Object.defineProperty(process.stdin, 'isTTY', { value: true });
+const { sparkModel } = await import('../../lib/local/catalog.mjs');
+sparkModel.files = JSON.parse(readFileSync(process.env.FIXTURE_FILES, 'utf8'));
