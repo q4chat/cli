@@ -97,28 +97,3 @@ To run the service checks and save the results, use the same port. Press Ctrl-C 
 ```sh
 node "$(npm root -g)/q4chat/scripts/check-spark.mjs" --port 8088 > spark-check.json
 ```
-
-### Install offline
-
-On a connected Linux ARM64 machine with npm, Docker and the Hugging Face CLI, prepare the files from the repository directory.
-
-```sh
-mv "$(npm pack --silent)" q4chat-cli.tgz
-image=vllm/vllm-openai@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-docker pull --platform linux/arm64 "$image"
-docker tag "$image" q4chat/spark-vllm:63a160da-arm64
-docker save -o spark-vllm-arm64.tar q4chat/spark-vllm:63a160da-arm64
-hf download Qwen/Qwen4-35B-A3B-FP8 --revision 4d35041fcd017a5608bd83bb65388757919d029c --local-dir qwen4-fp8
-sha256sum q4chat-cli.tgz spark-vllm-arm64.tar > SHA256SUMS
-```
-
-Copy both archives, `SHA256SUMS`, and the `qwen4-fp8` directory to the Spark. From the directory containing those files, run the following commands. Keep the checkpoint directory for future sessions.
-
-```sh
-sha256sum -c SHA256SUMS
-npm install -g --offline --no-audit --no-fund ./q4chat-cli.tgz
-docker load -i spark-vllm-arm64.tar
-export Q4CHAT_OFFLINE=1
-q4chat local setup --model-dir "$PWD/qwen4-fp8"
-q4chat local chat
-```
