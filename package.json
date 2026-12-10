@@ -1,6 +1,6 @@
 {
   "name": "q4chat",
-  "version": "0.3.1",
+  "version": "0.4.0-rc.2",
   "description": "Independent terminal client for OpenAI-compatible models",
   "type": "module",
   "license": "Apache-2.0",

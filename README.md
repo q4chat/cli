@@ -65,3 +65,31 @@ The first `serve` installs the pinned adapter and Python environment. Subsequent
 - [nanoattention release and licenses](https://github.com/justrach/nanoattention/releases/tag/v0.3.76) and [Qwen4 adapter source](https://github.com/justrach/nanoattention/tree/beca3c5560541bbbb98a94ff1c026d2e538391ff/tools)
 - [aria2 1.37.0 and its license](https://github.com/aria2/aria2/tree/release-1.37.0) and [corresponding source and build instructions for the q4chat binary](https://qwen4.chat/downloads/aria2c-1.37.0-source.tar.gz)
 - [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20261208) and [MLX weights at the pinned revision](https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/tree/8f55c0174eea7d6ee46ccaefdc1b59b219800209)
+
+## Run Qwen4 on NVIDIA DGX Spark
+
+Use a 128 GB DGX Spark with native Linux ARM64 Node.js 22.18 or newer, curl, and Docker with NVIDIA GPU access. Allow 60.2 GB for the model plus space for the Docker image. From the repository directory, run the following commands to install q4chat and start chatting.
+
+```sh
+npm install -g .
+q4chat local pull qwen4-35b-a3b-fp8
+q4chat local setup --model qwen4-35b-a3b-fp8
+q4chat local chat
+```
+
+Rerun the pull command to resume an interrupted download. If you already have the checkpoint, use `q4chat local setup --model-dir /path/to/checkpoint` in place of the pull and setup commands. Type `/exit` to leave chat.
+
+### Serve the local API
+
+```sh
+q4chat local serve --port 8088
+```
+
+In your OpenAI-compatible client, use `http://127.0.0.1:8088/v1` as the base URL, `qwen4-35b-a3b` as the model ID, and the output of `q4chat local key` as the API key. To list models from a second terminal, run the following command.
+
+```sh
+curl --fail-with-body http://127.0.0.1:8088/v1/models \
+  -H "Authorization: Bearer $(q4chat local key)"
+```
+
+Press Ctrl-C in the server terminal to stop the service.
