@@ -92,8 +92,4 @@ curl --fail-with-body http://127.0.0.1:8088/v1/models \
   -H "Authorization: Bearer $(q4chat local key)"
 ```
 
-To run the service checks and save the results, use the same port. Press Ctrl-C in the server terminal when finished.
-
-```sh
-node "$(npm root -g)/q4chat/scripts/check-spark.mjs" --port 8088 > spark-check.json
-```
+Press Ctrl-C in the server terminal to stop the service.

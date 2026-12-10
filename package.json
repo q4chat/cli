@@ -8,5 +8,5 @@
   "repository": { "type": "git", "url": "git+https://github.com/q4chat/cli.git" },
   "bin": { "q4chat": "./bin/q4chat.mjs" },
   "engines": { "node": ">=22.18.0" },
-  "files": ["bin", "lib", "scripts/check-spark.mjs", "README.md", "LICENSE"]
+  "files": ["bin", "lib", "README.md", "LICENSE"]
 }
