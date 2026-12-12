@@ -6,6 +6,7 @@ import { config, hostedUrl, positiveInt, saveConfig, saveKey } from '../lib/conf
 import { completionBody, request, streamCompletion } from '../lib/api.mjs';
 import { connect } from '../lib/connect.mjs';
 import { browserLogin } from '../lib/browser-login.mjs';
+import { benchmarkOptions, benchmarkPrompt, measure, runBenchmark } from '../lib/benchmark.mjs';
 
 const help = `q4chat — terminal client for compatible model endpoints
 
@@ -29,6 +30,7 @@ const help = `q4chat — terminal client for compatible model endpoints
   --max-tokens <n>      Maximum output tokens
   --json                JSON output for automation
   --runs <n>            Benchmark repetitions, default 3
+  --submit              Send local benchmark measurements to qwen4.chat after signing in
   --prompt <text>       Prompt for compare
   --no-stream-usage     Omit stream_options for backends without usage support
   --apply [--yes]       Approve and apply an integration preview
@@ -56,16 +58,6 @@ async function messages(args) {
 }
 
 const json = (value) => console.log(JSON.stringify(value, null, 2));
-const benchmarkPrompt = 'In three sentences, explain why the sky appears blue.';
-
-async function measure(settings, prompt, runs, reportUsage) {
-  const results = [];
-  for (let index = 0; index < runs; index++) {
-    const { text, ...metrics } = await streamCompletion(settings, [{ role: 'user', content: prompt }], () => {}, reportUsage);
-    results.push(metrics);
-  }
-  return { model: settings.model, base_url: settings.baseUrl, max_tokens: settings.maxTokens, runs: results };
-}
 
 async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
@@ -75,14 +67,16 @@ async function main() {
     'no-browser': { type: 'boolean' }, apply: { type: 'boolean' }, yes: { type: 'boolean' },
     file: { type: 'string' }, 'env-key': { type: 'string' }, backup: { type: 'string' },
     source: { type: 'string' }, 'model-dir': { type: 'string' }, port: { type: 'string' }, dflash: { type: 'boolean' },
+    vision: { type: 'boolean' }, submit: { type: 'boolean' },
   } });
   const [verb, ...args] = positionals;
   if (values.version) return console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   if (verb === 'local') return (await import('../lib/local/index.mjs')).local(args, values);
-  if (values.source !== undefined || values['model-dir'] !== undefined || values.port !== undefined || values.dflash !== undefined) {
+  if (values.source !== undefined || values['model-dir'] !== undefined || values.port !== undefined || values.dflash !== undefined || values.vision) {
     throw new Error('Use these options with q4chat local.');
   }
   if (!verb || values.help || verb === 'help') return console.log(help.trimEnd());
+  if (values.submit && verb !== 'benchmark') throw new Error('Use --submit with q4chat benchmark or q4chat local benchmark.');
   const settings = await config(values);
   const reportUsage = !values['no-stream-usage'];
 
@@ -135,8 +129,8 @@ async function main() {
       if (values.json) throw new Error('Use ask for piped or JSON output.');
       return terminalChat(settings, reportUsage);
     case 'benchmark': {
-      const runs = positiveInt(values.runs ?? 3, 'runs', 10);
-      return json(await measure(settings, args.join(' ') || benchmarkPrompt, runs, reportUsage));
+      const options = benchmarkOptions(values);
+      return json(await runBenchmark({ ...settings, maxTokens: options.maxTokens }, options, args.join(' ') || values.prompt || benchmarkPrompt));
     }
     case 'compare': {
       if (args.length < 2 || args.length > 5) throw new Error('Choose two to five model IDs for compare.');

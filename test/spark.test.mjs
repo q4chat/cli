@@ -184,7 +184,11 @@ test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 900
   await converse();
   await assert.rejects(stat(stateFile), { code: 'ENOENT' });
 
-  assert.match(await command(['serve', '--port', env.FIXTURE_PORT], offline, 1), /is in use/);
+  const fallback = start(['serve', '--port', env.FIXTURE_PORT], offline);
+  await ready(fallback, 'Press Ctrl-C');
+  assert.match(fallback.output(), new RegExp('Base URL: http://127[.]0[.]0[.]1:' + (Number(env.FIXTURE_PORT) + 1) + '/v1'));
+  fallback.proc.kill('SIGINT');
+  assert.equal((await fallback.done).code, 130);
   allowAnonymous = true;
   assert.match(await command(['setup'], offline, 1), /without a Bearer key/);
   await assert.rejects(stat(stateFile), { code: 'ENOENT' });

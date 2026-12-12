@@ -5,14 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>q4chat · Local Chat</title>
   <link rel="stylesheet" href="/chat.css">
-  <script src="/chat.js" defer></script>
+  <script src="/chat.js" type="module"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">q4chat<span> local</span></div>
+    <div class="brand-row"><button id="history-toggle" type="button" aria-controls="history-panel" aria-expanded="true">History</button>
+      <div class="brand">q4chat<span> local</span></div></div>
     <div><button id="new" type="button" disabled>New chat</button>
       <button id="api" type="button" disabled>API settings</button></div>
   </header>
+  <div class="workspace">
+    <aside id="history-panel" aria-label="Chat history">
+      <h2>Conversations</h2>
+      <ul id="history-list"></ul>
+      <p id="history-empty">No saved chats yet.</p>
+    </aside>
   <main>
     <section id="conversation" class="conversation" role="log" aria-label="Conversation">
       <div id="empty" class="empty">
@@ -22,13 +29,22 @@
     </section>
     <form id="composer" class="composer">
       <label for="prompt" class="sr-only">Message</label>
+      <div id="attachment" class="attachment" hidden><img id="image-preview" alt="Image to send">
+        <span id="image-name"></span><button id="remove-image" type="button">Remove</button></div>
       <textarea id="prompt" placeholder="Ask anything…" rows="2" maxlength="32000" disabled></textarea>
       <div class="actions"><span id="model"></span>
+        <label id="thinking-control" hidden>Thinking <select id="thinking" aria-label="Thinking level">
+          <option value="off">Off</option><option value="low">Low</option>
+          <option value="high">High</option><option value="xhigh">XHigh</option>
+        </select></label>
+        <input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button id="attach" type="button" hidden>Attach image</button>
         <button id="stop" type="button" hidden>Stop</button>
         <button id="send" type="submit" class="primary" disabled>Send</button></div>
       <p id="status" role="status"></p>
     </form>
   </main>
+  </div>
   <dialog id="settings" aria-labelledby="settings-title">
     <form method="dialog" class="dialog-head">
       <h2 id="settings-title">Local API settings</h2><button>Close</button>

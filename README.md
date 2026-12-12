@@ -24,7 +24,9 @@ Restore with `q4chat connect restore --backup <receipt>`. If the configuration c
 
 ## Benchmark
 
-`q4chat benchmark --runs 3 --max-tokens 128` reports first visible token latency, total latency, and upstream usage when provided. Generation throughput is an estimate based on reported completion tokens and the interval between the first and last visible text chunks. It can include reasoning tokens and is omitted when it cannot be measured.
+`q4chat local benchmark` starts or connects to the installed local runtime and runs a built-in prompt three times with an output cap of 128 tokens. Use `q4chat benchmark` to measure a configured OpenAI-compatible endpoint. The JSON output includes first visible token latency, total latency, reported token usage and estimated generation throughput. Adjust the workload with `--runs` and `--max-tokens`.
+
+After `q4chat login`, run `q4chat local benchmark --submit` to submit the standard workload for review. A compatible loopback endpoint can also use `q4chat benchmark --submit`. The payload contains the model, runtime, CPU name, memory size, token usage, and timing. Prompt and response text, local URLs, and local API keys stay on your computer.
 
 Use `q4chat compare MODEL_A MODEL_B --runs 3 --prompt "Explain mixture of experts."` for a side-by-side run against one endpoint.
 
@@ -57,21 +59,27 @@ Downloads default to `--source auto`. The probe samples the released weights fro
 ### Local Web Chat and API
 
 ```sh
-q4chat local web --port 8088
+q4chat local web --port 9190
 ```
 
-The command starts inference and opens a full-width browser chat. Use the private local URL printed by q4chat if there is no desktop browser. Open **API settings** to copy the Base URL, model ID and Bearer key for another OpenAI-compatible client. The API binds to loopback. Use an authenticated SSH tunnel for a client on another machine. Ctrl-C stops the browser service and local inference.
+The command starts inference and opens a full-width browser chat with a collapsible conversation list, local history deletion, Markdown, and per-turn token speed when usage data is available. Use Off, Low, High, or XHigh to set the Qwen4 Thinking level. The bundled API starts at 9190 and moves to the next free port. Use the Base URL printed by the CLI. Use the private local URL printed by q4chat if there is no desktop browser. Open **API settings** to copy the Base URL, model ID and Bearer key for another OpenAI-compatible client. The API binds to loopback. Use an authenticated SSH tunnel for a client on another machine. Ctrl-C stops the browser service and local inference.
 
-Use `q4chat local chat` for the terminal or start only the API with:
+DGX Spark supports PNG, JPEG, and WebP attachments with the bundled Qwen4 vLLM profile. For image input on a Mac, use a supported vision checkpoint in an OpenAI-compatible local server and connect to it:
 
 ```sh
-q4chat local serve --port 8088
+q4chat local web --base-url http://127.0.0.1:1234/v1 --model MODEL_ID --vision
 ```
 
-The endpoint is `http://127.0.0.1:8088/v1`. Run `q4chat local key` to read the machine's local Bearer key. Use `qwen4-35b-a3b` as the HTTP model ID. Text replies and streaming are supported. For example, in a second terminal:
+The bundled NanoAttention adapter serves text. Use `q4chat local chat` for the terminal or start only the API with:
 
 ```sh
-curl --fail-with-body http://127.0.0.1:8088/v1/models \
+q4chat local serve --port 9190
+```
+
+The default endpoint is `http://127.0.0.1:9190/v1`. Use the printed port if 9190 was occupied. Run `q4chat local key` to read the machine's local Bearer key. Use `qwen4-35b-a3b` as the HTTP model ID. Text replies and streaming are supported. For example, in a second terminal:
+
+```sh
+curl --fail-with-body http://127.0.0.1:9190/v1/models \
   -H "Authorization: Bearer $(q4chat local key)"
 ```
 
@@ -99,13 +107,13 @@ Rerun the pull command to resume an interrupted download. If you already have th
 ### Serve the local API
 
 ```sh
-q4chat local serve --port 8088
+q4chat local serve --port 9190
 ```
 
-In your OpenAI-compatible client, use `http://127.0.0.1:8088/v1` as the base URL, `qwen4-35b-a3b` as the model ID, and the output of `q4chat local key` as the API key. To list models from a second terminal, run the following command.
+In your OpenAI-compatible client, use `http://127.0.0.1:9190/v1` as the base URL, `qwen4-35b-a3b` as the model ID, and the output of `q4chat local key` as the API key. To list models from a second terminal, run the following command.
 
 ```sh
-curl --fail-with-body http://127.0.0.1:8088/v1/models \
+curl --fail-with-body http://127.0.0.1:9190/v1/models \
   -H "Authorization: Bearer $(q4chat local key)"
 ```
 
