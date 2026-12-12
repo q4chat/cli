@@ -101,7 +101,7 @@ test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 900
   const keyFile = join(local, 'api-key');
   assert.match(await command(['pull', id], { Q4CHAT_OFFLINE: '1' }, 1), /Offline setup needs/);
   await writeFile(join(store, 'staging', 'config.json'), 'test');
-  await command(['pull', id]);
+  await command(['pull', id, '--source', 'huggingface']);
   await command(['pull', id], { Q4CHAT_OFFLINE: '1' });
   assert.match(await command(['setup'], { Q4CHAT_OFFLINE: '1' }, 1), /Load the approved image/);
   assert.match(await command(['setup', '--dflash'], {}, 1), /DFlash2/);

@@ -1,5 +1,5 @@
 {
-  "cliVersion": "0.4.0-rc.2",
+  "cliVersion": "0.4.0",
   "defaultModel": "qwen4-35b-a3b-mlx-4bit",
   "tools": {
     "aria2": {
@@ -102,7 +102,8 @@
           "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
           "role": "tokenizer",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/chat_template.jinja"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/chat_template.jinja",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=chat_template.jinja"
           }
         },
         {
@@ -111,7 +112,8 @@
           "sha256": "437067504388d4462cf21df0ca2f9efea7109512146956791e0e3feeab4f50db",
           "role": "configuration",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/config.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=config.json"
           }
         },
         {
@@ -120,7 +122,8 @@
           "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
           "role": "configuration",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/generation_config.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/generation_config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=generation_config.json"
           }
         },
         {
@@ -129,7 +132,8 @@
           "sha256": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd",
           "role": "tokenizer",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/merges.txt"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/merges.txt",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=merges.txt"
           }
         },
         {
@@ -138,7 +142,8 @@
           "sha256": "5e92b2bce2d6d16b1109e88368a5a9719742e28a30ff00ebe3d8fa8715ffaa46",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00001-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00001-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00001-of-00007.safetensors"
           }
         },
         {
@@ -147,7 +152,8 @@
           "sha256": "6394247eb54b945dd0d29cd29fc77a26573575d419c73c8b8075d63b89e89cbd",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00002-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00002-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00002-of-00007.safetensors"
           }
         },
         {
@@ -156,7 +162,8 @@
           "sha256": "677267e5808516df50aacf7ea9b388156901aac6b70c77a781708c6fe4c421bd",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00003-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00003-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00003-of-00007.safetensors"
           }
         },
         {
@@ -165,7 +172,8 @@
           "sha256": "cab1e494c925968c31be7502034576f4046c26e71fc23ee6f59a40063317c229",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00004-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00004-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00004-of-00007.safetensors"
           }
         },
         {
@@ -174,7 +182,8 @@
           "sha256": "cce33105d02b5ce64e8d4d45ddda0e90c760be25c1c683255510d903691ba8c2",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00005-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00005-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00005-of-00007.safetensors"
           }
         },
         {
@@ -183,7 +192,8 @@
           "sha256": "27fecdee1a97dc43e943c2541e0989b3e23c1c977df691f3a7332986e0ce62bc",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00006-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00006-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00006-of-00007.safetensors"
           }
         },
         {
@@ -192,7 +202,8 @@
           "sha256": "dc74cdf43a2e5f072801154001fe05b290117a73d8d6def012bfe8b3ade488a3",
           "role": "weight",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00007-of-00007.safetensors"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model-00007-of-00007.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model-00007-of-00007.safetensors"
           }
         },
         {
@@ -201,7 +212,8 @@
           "sha256": "4bad7e8963ea62c61c6ac3d0d09c8368fbdb61a73e12d995fb76a29ae6b5712d",
           "role": "index",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model.safetensors.index.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/model.safetensors.index.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=model.safetensors.index.json"
           }
         },
         {
@@ -210,7 +222,8 @@
           "sha256": "d97bcdfe0b0a01e46f7c4e6d550d4595983fac843aefbcab943c6aab927a590c",
           "role": "configuration",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/preprocessor_config.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/preprocessor_config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=preprocessor_config.json"
           }
         },
         {
@@ -219,7 +232,8 @@
           "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
           "role": "tokenizer",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/tokenizer.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/tokenizer.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=tokenizer.json"
           }
         },
         {
@@ -228,7 +242,8 @@
           "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
           "role": "tokenizer",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/tokenizer_config.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/tokenizer_config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=tokenizer_config.json"
           }
         },
         {
@@ -237,7 +252,8 @@
           "sha256": "3c916525051d7301c1fb55589edabb7350826f5fda53501d006b97d069bc7bc0",
           "role": "configuration",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/video_preprocessor_config.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/video_preprocessor_config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=video_preprocessor_config.json"
           }
         },
         {
@@ -246,7 +262,8 @@
           "sha256": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42",
           "role": "tokenizer",
           "urls": {
-            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/vocab.json"
+            "huggingface": "https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit/resolve/8f55c0174eea7d6ee46ccaefdc1b59b219800209/vocab.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/mlx-community/Qwen4-35B-A3B-4bit/repo?Revision=40ce256aaa190ebdccc9b04cdacebfd1c1617181&FilePath=vocab.json"
           }
         }
       ],
@@ -273,7 +290,8 @@
               "bytes": 2072,
               "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
               "urls": {
-                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json"
+                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json",
+                "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=config.json"
               },
               "role": "configuration"
             },
@@ -282,7 +300,8 @@
               "bytes": 790326352,
               "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
               "urls": {
-                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors"
+                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors",
+                "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=model.safetensors"
               },
               "role": "weight"
             }

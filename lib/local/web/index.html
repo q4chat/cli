@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>q4chat · Local Chat</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">q4chat<span> local</span></div>
+    <div><button id="new" type="button" disabled>New chat</button>
+      <button id="api" type="button" disabled>API settings</button></div>
+  </header>
+  <main>
+    <section id="conversation" class="conversation" role="log" aria-label="Conversation">
+      <div id="empty" class="empty">
+        <h1>Local Qwen4 Chat</h1>
+        <p id="summary">Checking the local connection…</p>
+      </div>
+    </section>
+    <form id="composer" class="composer">
+      <label for="prompt" class="sr-only">Message</label>
+      <textarea id="prompt" placeholder="Ask anything…" rows="2" maxlength="32000" disabled></textarea>
+      <div class="actions"><span id="model"></span>
+        <button id="stop" type="button" hidden>Stop</button>
+        <button id="send" type="submit" class="primary" disabled>Send</button></div>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-head">
+      <h2 id="settings-title">Local API settings</h2><button>Close</button>
+    </form>
+    <p>Use these settings in an OpenAI-compatible client.</p>
+    <dl>
+      <dt>Base URL</dt><dd><code id="url"></code><button id="copy-url" type="button">Copy</button></dd>
+      <dt>Model ID</dt><dd><code id="api-model"></code><button id="copy-model" type="button">Copy</button></dd>
+      <dt>Bearer key</dt><dd><code id="key">••••••••</code><button id="key-toggle" type="button">Reveal</button>
+        <button id="copy-key" type="button">Copy</button></dd>
+    </dl>
+    <p>The API listens on this computer. Remote clients can connect through a tunnel to the API port.</p>
+    <p id="api-status" role="status"></p>
+  </dialog>
+</body>
+</html>

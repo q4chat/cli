@@ -38,14 +38,31 @@ The local commands are available in q4chat 0.3.0 and later.
 npm install -g q4chat
 q4chat local pull qwen4-35b-a3b-mlx-4bit
 q4chat local setup --model qwen4-35b-a3b-mlx-4bit
-q4chat local chat
+q4chat local web
 ```
 
 Use native ARM64 Node.js 22.18 or newer on macOS 15 or newer. The release uses 32.18 GB of MLX 4-bit files from a pinned Hugging Face commit. The runnable profile requires 48 GB of unified memory and uses a 4,096-token context. See the [Local Setup guide](https://qwen4.chat/local#q4chat) for the tested hardware.
 
 `setup --model-dir /path/to/checkpoint` verifies and reuses an existing directory. q4chat also checks the Hugging Face cache and reuses verified files in its own store. Rerun an interrupted command to resume it. `setup --dflash` enables the separately verified RadixArk DFlash2 draft, which adds about 790 MB. Run setup without that flag to return to the baseline.
 
-### Local OpenAI-compatible API
+### Download mirrors
+
+```sh
+q4chat local mirrors qwen4-35b-a3b-mlx-4bit --dflash
+q4chat local setup --model qwen4-35b-a3b-mlx-4bit --source modelscope --dflash
+```
+
+Downloads default to `--source auto`. The probe samples the released weights from your connection and ranks compatible endpoints. Use `--source hf`, `--source modelscope`, or `--source hf-mirror` to choose directly. Every file is checked against its pinned SHA-256. ModelScope is available for the pinned Mac MLX target and DFlash2 draft. The pinned DGX Spark FP8 checkpoint can use Hugging Face or HF Mirror.
+
+### Local Web Chat and API
+
+```sh
+q4chat local web --port 8088
+```
+
+The command starts inference and opens a full-width browser chat. Use the private local URL printed by q4chat if there is no desktop browser. Open **API settings** to copy the Base URL, model ID and Bearer key for another OpenAI-compatible client. The API binds to loopback. Use an authenticated SSH tunnel for a client on another machine. Ctrl-C stops the browser service and local inference.
+
+Use `q4chat local chat` for the terminal or start only the API with:
 
 ```sh
 q4chat local serve --port 8088
