@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { sparkModel } from '../lib/local/catalog.mjs';
+import { thinkingOptions } from '../lib/local/protocol.mjs';
 
 const cli = fileURLToPath(new URL('../bin/q4chat.mjs', import.meta.url));
 const preload = fileURLToPath(new URL('./fixtures/spark-platform', import.meta.url));
@@ -25,6 +26,12 @@ test('The release manifest includes the full Spark FP8 checkpoint and ARM64 imag
     assert.ok(file.urls.huggingface.includes('/resolve/' + sparkModel.revision + '/'));
   }
   assert.match(sparkModel.runtime.image, /@sha256:[a-f0-9]{64}$/);
+});
+
+test('Spark web chat maps thinking settings to the selected runtime', () => {
+  assert.deepEqual(thinkingOptions('template', 'off'), { chat_template_kwargs: { reasoning_effort: 'off' } });
+  assert.deepEqual(thinkingOptions('tensorfold', 'off'), { chat_template_kwargs: { enable_thinking: false } });
+  assert.deepEqual(thinkingOptions('tensorfold', 'high'), { chat_template_kwargs: { reasoning_effort: 'high' } });
 });
 
 test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 90000 }, async t => {
@@ -143,7 +150,12 @@ test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 900
   assert.equal(state.args[state.args.indexOf('--uds') + 1], '/run/q4chat/api.sock');
   assert.equal((await stat(state.mounts[0].Source)).mode & 0o777, 0o700);
   assert.ok(state.args.includes(sparkModel.runtime.arm64Config));
-  assert.ok(state.args.includes('{"method":"mtp","num_speculative_tokens":3}'));
+  assert.equal(state.args[state.args.indexOf('--max-model-len') + 1], '262144');
+  assert.equal(state.args[state.args.indexOf('--max-num-seqs') + 1], '8');
+  assert.equal(state.args[state.args.indexOf('--gpu-memory-utilization') + 1], '0.62');
+  assert.deepEqual(JSON.parse(state.args[state.args.indexOf('--engram-config') + 1]), { disk_offload: true });
+  assert.deepEqual(JSON.parse(state.args[state.args.indexOf('--speculative-config') + 1]),
+    { method: 'mtp', num_speculative_tokens: 1, index_share_for_mtp_iteration: true });
   assert.ok(state.args.includes('type=bind,"source=' + await realpath(join(external, 'config.json')) + '",target=/model/config.json,readonly'));
   const probe = fileURLToPath(new URL('../scripts/check-spark.mjs', import.meta.url));
   const acceptance = spawn(process.execPath, [probe, '--port', port], {
@@ -152,7 +164,9 @@ test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 900
   let report = '';
   acceptance.stdout.on('data', bytes => { report += bytes; });
   assert.equal((await once(acceptance, 'close'))[0], 0, report);
-  assert.deepEqual(JSON.parse(report).results, { localKey: 'pass', authentication: 'pass', modelList: 'pass',
+  const checks = JSON.parse(report);
+  assert.equal(checks.profile, sparkModel.runtime.id);
+  assert.deepEqual(checks.results, { localKey: 'pass', authentication: 'pass', modelList: 'pass',
     text: 'pass', stream: 'pass', toolCall: 'pass' });
   assert.ok(!report.includes(key));
   assert.match(await command(['serve'], offline, 1), /already active/);
@@ -199,4 +213,39 @@ test('Spark CLI download, offline setup, reuse, SSE and cleanup', { timeout: 900
   assert.equal(ops.filter(op => op === 'pull image').length, 1);
   assert.equal(ops.filter(op => op === 'create').length, ops.filter(op => op === 'remove').length);
   assert.equal(requests.filter(body => body.stream).length, 3);
+
+  allowAnonymous = false;
+  const assets = paths => paths.map(path => {
+    const url = 'https://example.invalid/' + path;
+    const bytes = Buffer.from('test asset: ' + url);
+    return { path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), urls: { huggingface: url } };
+  });
+  await writeFile(manifest, JSON.stringify([...files, ...assets(['tokenizer-compat/tokenizer.json', 'tokenizer-compat/chat_template.jinja'])]));
+  const draftEnv = { FIXTURE_DRAFT: JSON.stringify(assets(['config.json', 'model.safetensors'])) };
+  const recipe = sparkModel.recipes.tensorfold;
+  assert.match(await command(['setup', '--recipe', 'mia'], {}, 1), /--recipe vllm or --recipe tensorfold/);
+  await command(['setup', '--recipe', 'tensorfold', '--source', 'huggingface'], draftEnv);
+  assert.equal(JSON.parse(await readFile(join(store, 'installed.json'))).runtime, recipe.id);
+  const tensorFold = start(['serve', '--port', port], { ...offline, ...draftEnv });
+  await ready(tensorFold, 'Press Ctrl-C');
+  const { args } = JSON.parse(await readFile(stateFile, 'utf8'));
+  for (const [option, value] of Object.entries({ '--entrypoint': 'tensorfold-native', '--context': '524288',
+    '--parallel': '16', '--unix-socket': '/run/q4chat/api.sock', '--drafter': '/dflash2', '--network': 'none' })) {
+    assert.equal(args[args.indexOf(option) + 1], value);
+  }
+  assert.ok(args.includes('TF_FLASHNEXT_DECODE_GRAPH=0'));
+  assert.ok(args.some(a => a.endsWith('target=/model/tokenizer.json,readonly')));
+  assert.ok(args.some(a => a.endsWith('target=/dflash2/model.safetensors,readonly')));
+  assert.deepEqual(requests.at(-1).chat_template_kwargs, { enable_thinking: false });
+  const benchmark = await command(['benchmark', '--runs', '1'], { ...offline, ...draftEnv });
+  assert.equal(JSON.parse(benchmark).runs.length, 1);
+  assert.equal(requests.at(-1).stream, true);
+  assert.deepEqual(requests.at(-1).chat_template_kwargs, { enable_thinking: false });
+  assert.equal(JSON.parse(await readFile(stateFile, 'utf8')).labels['q4chat.runtime'], recipe.id);
+  tensorFold.proc.kill('SIGTERM');
+  await tensorFold.done;
+  await command(['setup', '--recipe', 'vllm'], offline);
+  const restored = JSON.parse(await readFile(join(store, 'installed.json')));
+  assert.equal(restored.runtime, sparkModel.runtime.id);
+  assert.equal(restored.draft, undefined);
 });

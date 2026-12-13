@@ -6,14 +6,23 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { positiveInt } from '../lib/config.mjs';
 import { streamCompletion } from '../lib/api.mjs';
+import { sparkModel } from '../lib/local/catalog.mjs';
+import { installation } from '../lib/local/weights.mjs';
+import { defaultApiPort } from '../lib/local/ports.mjs';
+import { thinkingOptions } from '../lib/local/protocol.mjs';
 
-const { values } = parseArgs({ options: { port: { type: 'string', default: '8088' } } });
+const { values } = parseArgs({ options: { port: { type: 'string', default: String(defaultApiPort) } } });
 const baseUrl = 'http://127.0.0.1:' + positiveInt(values.port, 'port', 65535) + '/v1';
 const model = 'qwen4-35b-a3b';
 const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version;
 const results = {};
+const { runtime: profile } = await installation(sparkModel);
 let key;
 async function check(name, work) {
+  if (!['localKey', 'authentication'].includes(name) && (results.localKey !== 'pass' || results.authentication !== 'pass')) {
+    results[name] = 'fail';
+    return;
+  }
   try {
     results[name] = await work() ? 'pass' : 'fail';
   } catch {
@@ -28,7 +37,8 @@ async function call(path, body, auth = true) {
   });
 }
 const messages = [{ role: 'user', content: 'Reply with the word OK.' }];
-const body = { model, messages, max_tokens: 128, temperature: 0, chat_template_kwargs: { reasoning_effort: 'off' } };
+const body = { model, messages, max_tokens: 128, temperature: 0,
+  ...thinkingOptions(profile === sparkModel.recipes.tensorfold.id ? 'tensorfold' : 'template', 'off') };
 await check('localKey', async () => {
   const cli = fileURLToPath(new URL('../bin/q4chat.mjs', import.meta.url));
   const { stdout } = await promisify(execFile)(process.execPath, [cli, 'local', 'key'], { timeout: 20000 });
@@ -62,5 +72,5 @@ await check('toolCall', async () => {
   const tool = response.ok && (await response.json()).choices?.[0]?.message?.tool_calls?.[0]?.function;
   return tool?.name === 'echo' && JSON.parse(tool.arguments).value === 'OK';
 });
-console.log(JSON.stringify({ profile: 'dgx-spark-fp8-mtp3', cliVersion: version, results }, null, 2));
+console.log(JSON.stringify({ profile, cliVersion: version, results }, null, 2));
 if (Object.values(results).includes('fail')) process.exitCode = 1;
