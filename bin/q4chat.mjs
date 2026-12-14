@@ -68,11 +68,12 @@ async function main() {
     file: { type: 'string' }, 'env-key': { type: 'string' }, backup: { type: 'string' },
     source: { type: 'string' }, 'model-dir': { type: 'string' }, port: { type: 'string' }, dflash: { type: 'boolean' },
     vision: { type: 'boolean' }, submit: { type: 'boolean' },
+    recipe: { type: 'string' },
   } });
   const [verb, ...args] = positionals;
   if (values.version) return console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   if (verb === 'local') return (await import('../lib/local/index.mjs')).local(args, values);
-  if (values.source !== undefined || values['model-dir'] !== undefined || values.port !== undefined || values.dflash !== undefined || values.vision) {
+  if (['source', 'model-dir', 'port', 'dflash', 'vision', 'recipe'].some(flag => values[flag] !== undefined)) {
     throw new Error('Use these options with q4chat local.');
   }
   if (!verb || values.help || verb === 'help') return console.log(help.trimEnd());

@@ -93,7 +93,7 @@ The first `serve` installs the pinned adapter and Python environment. Subsequent
 
 ## Run Qwen4 on NVIDIA DGX Spark
 
-Use a 128 GB DGX Spark with native Linux ARM64 Node.js 22.18 or newer, curl, and Docker with NVIDIA GPU access. Allow 60.2 GB for the model plus space for the Docker image. From the repository directory, run the following commands to install q4chat and start chatting.
+Use a 128 GB DGX Spark with native Linux ARM64 Node.js 22.18 or newer, curl, and Docker with NVIDIA GPU access. Store the 60.2 GB checkpoint on the local NVMe drive and allow additional space for the Docker image. From the repository directory, run the following commands to install q4chat and start chatting.
 
 ```sh
 npm install -g .
@@ -102,7 +102,16 @@ q4chat local setup --model qwen4-35b-a3b-fp8
 q4chat local chat
 ```
 
-Rerun the pull command to resume an interrupted download. If you already have the checkpoint, use `q4chat local setup --model-dir /path/to/checkpoint` in place of the pull and setup commands. Type `/exit` to leave chat.
+Rerun the pull command to resume an interrupted download. If you already have the checkpoint, use `q4chat local setup --model-dir /path/to/checkpoint` in place of the pull and setup commands. After upgrading from the earlier Spark runtime, rerun `q4chat local setup --model qwen4-35b-a3b-fp8` to reuse the registered checkpoint. Type `/exit` to leave chat.
+
+To use the [MiaAI TensorFold recipe](https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark), stop any running local session and run:
+
+```sh
+q4chat local setup --recipe tensorfold
+q4chat local chat
+```
+
+The first setup builds the ARM64 Docker image and downloads a 790 MB DFlash2 draft. It reuses your existing FP8 checkpoint. `local chat`, `local serve`, `local web`, and `local benchmark` use the selected recipe. Run `q4chat local setup --recipe vllm` to switch back.
 
 ### Serve the local API
 

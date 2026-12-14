@@ -7,5 +7,6 @@ Object.defineProperty(process, 'arch', { value: 'arm64' });
 os.totalmem = () => 120 * 2 ** 30;
 syncBuiltinESMExports();
 if (process.env.FIXTURE_TTY) Object.defineProperty(process.stdin, 'isTTY', { value: true });
-const { sparkModel } = await import('../../lib/local/catalog.mjs');
+const { sparkModel, release } = await import('../../lib/local/catalog.mjs');
 sparkModel.files = JSON.parse(readFileSync(process.env.FIXTURE_FILES, 'utf8'));
+if (process.env.FIXTURE_DRAFT) release.drafts[sparkModel.recipes.tensorfold.draft].files = JSON.parse(process.env.FIXTURE_DRAFT);

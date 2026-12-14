@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { checkSource, modelById, normalizeSource, sourceUrl } from '../lib/local/catalog.mjs';
+import { checkSource, draftFor, modelById, normalizeSource, sourceUrl } from '../lib/local/catalog.mjs';
 import { probeMirrors, reportMirrors } from '../lib/local/mirrors.mjs';
 
 test('mirror URLs retain the pinned revision and ModelScope coverage is explicit', () => {
@@ -19,7 +19,7 @@ test('mirror URLs retain the pinned revision and ModelScope coverage is explicit
     assert.match(modelscope.searchParams.get('Revision'), /^[a-f0-9]{40}$/);
     assert.equal(modelscope.searchParams.get('FilePath'), file.path);
   }
-  checkSource(mac.runtime.draft, 'modelscope');
+  checkSource(draftFor(mac), 'modelscope');
   assert.throws(() => checkSource(spark, 'modelscope'), /unavailable/);
 });
 

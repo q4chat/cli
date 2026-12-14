@@ -35,10 +35,20 @@ if (args.shift() !== '--host' || args.shift() !== host || process.env.DOCKER_CON
 switch (args[0]) {
   case 'info': console.log(dir); break;
   case 'image':
+    if (args.at(-1).includes('tensorfold')) {
+      if (!existsSync(image + '-tensorfold')) fail('No such image');
+      console.log(process.env.FIXTURE_CONFIG + ' linux/arm64 ' + readFileSync(image + '-tensorfold', 'utf8')); break;
+    }
     if (!existsSync(image)) fail('No such image');
     if (process.env.FIXTURE_IMPORTED && args.at(-1).includes('@')) fail('No such image');
     console.log(process.env.FIXTURE_CONFIG + ' linux/arm64'); break;
   case 'pull': log('pull image'); writeFileSync(image, 'ready'); break;
+  case 'build': {
+    const revision = args.at(-1).split('#')[1].split(':')[0];
+    if (!args.at(-1).endsWith(':TensorFold') || !args.includes('Dockerfile.source') ||
+        !args.includes('org.opencontainers.image.revision=' + revision)) fail('wrong TensorFold build');
+    writeFileSync(image + '-tensorfold', revision); log('build image'); break;
+  }
   case 'run': console.log('NVIDIA GB10'); break;
   case 'container':
     if (!state.id) fail('No such container');
@@ -56,8 +66,9 @@ switch (args[0]) {
     const mount = args.find(a => a.endsWith(',target=/run/q4chat'));
     state.mounts = [{ Type: 'bind', Source: mount.split(',')[1].slice('source='.length), Destination: '/run/q4chat' }];
     state.args = args; state.status = 'created';
-    if (!process.env.VLLM_API_KEY?.startsWith('q4local_')) fail('missing key');
-    if (args.includes(process.env.VLLM_API_KEY)) fail('key in command line');
+    const key = args.includes('tensorfold-native') ? process.env.TENSORFOLD_API_KEY : process.env.VLLM_API_KEY;
+    if (!key?.startsWith('q4local_')) fail('missing key');
+    if (args.includes(key)) fail('key in command line');
     persist(); log('create'); console.log(state.id); break;
   case 'start': {
     if (process.env.FIXTURE_START_GATE) {

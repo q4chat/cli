@@ -87,6 +87,38 @@
       }
     ]
   },
+  "drafts": {
+    "qwen4-35b-a3b-dflash2": {
+      "id": "qwen4-35b-a3b-dflash2",
+      "repository": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+      "format": "Safetensors",
+      "quantization": "DFlash2 draft",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "config.json",
+          "bytes": 2072,
+          "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+          "urls": {
+            "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json",
+            "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=config.json"
+          },
+          "role": "configuration"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 790326352,
+          "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+          "urls": {
+            "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors",
+            "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=model.safetensors"
+          },
+          "role": "weight"
+        }
+      ]
+    }
+  },
   "models": [
     {
       "id": "qwen4-35b-a3b-mlx-4bit",
@@ -277,36 +309,7 @@
         "verifiedHardware": [
           "Mac Studio M3 Ultra \u00b7 512 GB"
         ],
-        "draft": {
-          "id": "qwen4-35b-a3b-dflash2",
-          "repository": "RadixArk/Qwen4-35B-A3B-Dflash2",
-          "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
-          "format": "Safetensors",
-          "quantization": "DFlash2 draft",
-          "license": "Apache-2.0",
-          "files": [
-            {
-              "path": "config.json",
-              "bytes": 2072,
-              "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
-              "urls": {
-                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json",
-                "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=config.json"
-              },
-              "role": "configuration"
-            },
-            {
-              "path": "model.safetensors",
-              "bytes": 790326352,
-              "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
-              "urls": {
-                "huggingface": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/model.safetensors",
-                "modelscope": "https://modelscope.cn/api/v1/models/RadixArk/Qwen4-35B-A3B-Dflash2/repo?Revision=16015839bf4aeba5744c1e8124d600c957d67210&FilePath=model.safetensors"
-              },
-              "role": "weight"
-            }
-          ]
-        }
+        "draft": "qwen4-35b-a3b-dflash2"
       }
     },
     {
@@ -735,14 +738,26 @@
         }
       ],
       "runtime": {
-        "id": "spark-vllm-63a160da-mtp3-v1",
+        "id": "spark-vllm-63a160da-mtp1-context-v1",
         "platform": "linux",
         "apiModel": "qwen4-35b-a3b",
         "image": "vllm/vllm-openai@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286",
         "arm64Manifest": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
         "arm64Config": "sha256:b20a53a612d55298b1c4fe27af64c9e41216928120adce6166129fbd0cfb56a2",
-        "recipe": "https://github.com/NVIDIA/local-ai-inference-recipes/blob/acef2a320c22eb3e1b530e5315253c0dc8932d25/models/qwen/qwen4-35b-a3b/dgx-spark/linux/vllm/fp8/recipe.yaml",
-        "context": "auto"
+        "recipe": "https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark/blob/d7c3e1bf7fcf55a54570e03f47ed7ad4f0d4e986/launch/context.sh",
+        "context": 262144
+      },
+      "recipes": {
+        "tensorfold": {
+          "id": "spark-tensorfold-9d5ad0d9-dflash2-v1",
+          "platform": "linux",
+          "apiModel": "qwen4-35b-a3b",
+          "image": "q4chat/spark-tensorfold:9d5ad0d9",
+          "source": "https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark.git",
+          "revision": "9d5ad0d9143afea23876a37e557eddc2b4670fc4",
+          "context": 524288,
+          "draft": "qwen4-35b-a3b-dflash2"
+        }
       }
     }
   ]
